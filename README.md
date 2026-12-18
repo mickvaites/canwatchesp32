@@ -156,6 +156,7 @@ The sketch compiles with esp32 core 3.3.9 for the ESP32S3 Dev Module with the se
 | `tools/export_model_h.py` | Turns model.json into model.h |
 | `laptop/canwatch.py`, `laptop/model.py` | Builds model.json from the recordings (from the Raspberry Pi version) |
 | `tests/` | C++ core test and comparison with the Python detector (`python3 tests/compare_with_python.py`) |
+| `docs/Anomalies in in-vehicle networks - 8-slide talk.pptx` | 8-slide talk on the research for a general audience, with speaker notes |
 | `bill_of_materials.csv` | Parts list, Feather build |
 | `bill_of_materials_waveshare.csv` | Parts list, Waveshare build |
 | `OBD_KIT.md`, `obd_connector_kit.csv` | OBD-II connector kit: parts, pinout per build, how to make the lead |
