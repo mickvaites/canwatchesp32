@@ -159,9 +159,10 @@ The sketch compiles with esp32 core 3.3.9 for the ESP32S3 Dev Module with the se
 | `bill_of_materials.csv` | Parts list, Feather build |
 | `bill_of_materials_waveshare.csv` | Parts list, Waveshare build |
 | `OBD_KIT.md`, `obd_connector_kit.csv` | OBD-II connector kit: parts, pinout per build, how to make the lead |
-| `figures/` | fig4: Feather wiring, fig5: stripboard layout, fig6: Waveshare wiring, fig7: OBD-II pinout |
+| `TESLA.md`, `tesla_kit.csv` | Using canwatch on a Tesla Model 3 or Model Y: where to connect, adapter harness, learning drives |
+| `figures/` | fig4: Feather wiring, fig5: stripboard layout, fig6: Waveshare wiring, fig7: OBD-II pinout, fig8: Tesla connection |
 
-**Use it only on a vehicle you own or have permission to instrument.** Many newer cars put the OBD-II port behind a security gateway that passes only diagnostic traffic; if the device sees no frames with the ignition on, that is the likely reason.
+**Use it only on a vehicle you own or have permission to instrument.** Many newer cars put the OBD-II port behind a security gateway that passes only diagnostic traffic; if the device sees no frames with the ignition on, that is the likely reason. For a **Tesla Model 3 or Model Y**, see [TESLA.md](TESLA.md): connect behind the rear of the centre console through an adapter harness, with no code changes.
 
 ## Licence
 
