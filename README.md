@@ -1,6 +1,6 @@
 # canwatchesp32: listen-only CAN intrusion detector for the Adafruit Feather ESP32-S3
 
-This is a listen-only CAN intrusion detector that plugs into a car's OBD-II port. It raises an alert, naming the message ID responsible, when any ID arrives faster than it normally does. It is the ESP32 version of [canwatch](https://github.com/mickvaites/canwatch), the retrofit prototype from a PhD thesis on detecting and explaining anomalies in in-vehicle networks (Section 9.3), and costs about £63. It runs the v2 detector only, with no state layer and no evidence files, and it needs a laptop for the learning drives.
+This is a listen-only CAN intrusion detector that plugs into a car's OBD-II port. It raises an alert, naming the message ID responsible, when any ID arrives faster than it normally does. It is the ESP32 version of [canwatch](https://github.com/mickvaites/canwatch), the retrofit prototype from a PhD thesis on detecting and explaining anomalies in in-vehicle networks (Section 9.3), and costs about £63. A second, solder-free build on the **Waveshare ESP32-S3-RS485-CAN** (about £38) is described under *Option 2* below, and the OBD-II lead for both is in [OBD_KIT.md](OBD_KIT.md). It runs the v2 detector only, with no state layer and no evidence files, and it needs a laptop for the learning drives.
 
 ## Why these parts
 
@@ -86,7 +86,62 @@ Rows 13 and 14 are left uncut, so the copper strips themselves join the CAN Pal'
    - The status page is on the Wi-Fi network `canwatch`, at `http://192.168.4.1/`. It also shows the controller's count of missed frames, which should stay at 0.
    - In the Serial Monitor, type `record`, `watch` or `status`.
 
-## How it was checked
+## Option 2: Waveshare ESP32-S3-RS485-CAN (no soldering)
+
+This is a second ESP32 build that needs **no soldering**. The Waveshare ESP32-S3-RS485-CAN is a ready-made board in a small rail-mount case. It has an ESP32-S3 (16 MB flash, 8 MB PSRAM), an isolated CAN transceiver on screw terminals, and a power input that takes 7–36 V. So one OBD-II lead provides both the CAN connection and the power. It runs the same sketch as the Feather build and costs about £38. The Feather build is still the main ESP32 option, because it is listen-only in hardware as well as software.
+
+![Waveshare ESP32-S3-RS485-CAN wiring](figures/fig6_waveshare_wiring.png)
+
+### What is different from the Feather build
+
+- **Listen-only in software only.** The sketch puts the ESP32's CAN controller in listen-only mode, as on the Feather. In that mode it sends no frames, no acknowledgements and no error frames. But Waveshare's documentation shows no way to hold the transceiver's transmitter off in hardware, as the CAN Pal's silent pin does. A software fault or the wrong sketch could therefore transmit. Upload only this sketch, and check the startup banner over USB before you plug it into a car.
+- **No status LED** that the sketch can drive. Use the Wi-Fi status page or the USB output instead.
+- **Termination jumper.** The board has a 120 Ω termination jumper for CAN. It must **not be fitted** (it isn't, as delivered). The car's bus is already terminated.
+- **Power from the OBD socket.** OBD pin 16 is +12 V and is live even with the ignition off, so the board keeps running when the car is parked. Fit a 1 A inline fuse in that wire, and unplug the lead if the car will stand for more than a day or two.
+- **No CAN ground wire.** The CAN side is isolated, so OBD pin 5 isn't needed. The power ground goes to OBD pin 4.
+
+### Bill of materials
+
+| # | Part | Qty | Approx. price |
+|---|---|---|---|
+| 1 | Waveshare ESP32-S3-RS485-CAN (Waveshare direct or Amazon UK) | 1 | ~£16 (US$18.99 list, plus shipping) |
+| 2 | OBD-II male to open-ended pigtail, about 1 m, 16 cores | 1 | ~£10 |
+| 3 | Inline mini blade fuse holder + 1 A fuse | 1 | ~£5 |
+| 4 | Ferrules 0.5 mm² + heat-shrink | 1 | ~£2 |
+| 5 | USB-C data cable, 1 m (laptop connection) | 1 | ~£5 |
+| | **Total** | | **about £38** |
+
+Prices are estimates. The full list is in `bill_of_materials_waveshare.csv`, and the OBD-II lead is described in [OBD_KIT.md](OBD_KIT.md).
+
+### Wiring
+
+| OBD-II pin | Waveshare terminal |
+|---|---|
+| 6 (CAN-High) | CAN H |
+| 14 (CAN-Low) | CAN L |
+| 16 (+12 V, always live) | V+ (power input), through the 1 A inline fuse |
+| 4 (chassis ground) | GND (power input) |
+| 5 and all other wires | not connected, insulated |
+
+The ESP32-S3 reaches the CAN transceiver on **GPIO15 (TX)** and **GPIO16 (RX)**. The sketch selects these pins itself when the board is set to *ESP32S3 Dev Module* (see `config.h`).
+
+### Software
+
+Follow the steps in *Software* above, with these settings in **Tools**:
+
+- **Board:** esp32 → ESP32S3 Dev Module
+- **Flash Size:** 16MB (128Mb)
+- **PSRAM:** OPI PSRAM
+- **USB CDC On Boot:** Enabled (the board's USB-C goes straight to the ESP32-S3, and this setting sends the sketch's output there)
+- **Partition Scheme:** 16M Flash (3MB APP/9.9MB FATFS). The default 1.2 MB app partition is too tight once a large model is compiled in.
+
+To upload, hold **BOOT**, tap **RESET** and let go of BOOT, then upload. Press RESET again afterwards. The startup banner over USB should read `# canwatch_esp32 on Waveshare ESP32-S3-RS485-CAN: ... listen-only`. The learning drives, `serial_record.py`, `export_model_h.py` and the Wi-Fi status page all work exactly as on the Feather.
+
+### How it was checked
+
+The sketch compiles with esp32 core 3.3.9 for the ESP32S3 Dev Module with the settings above: 29% of the 3 MB app partition and 14% of RAM. The CAN pins (GPIO15 TX, GPIO16 RX) come from Waveshare's published pin table, as quoted in several open-source projects that use the board. It has **not been run on a physical board yet**.
+
+## How it was checked (Feather build)
 
 - The detector is plain C++ in `canwatch_esp32/canwatch_core.h`. `tests/compare_with_python.py` compiles that same file on a PC and runs it beside the Python detector on synthetic traffic. The traffic covers normal driving, a 60 frames/s injection, a flood, a never-seen ID and a slow 4 frames/s injection. **All 599 one-second windows matched**: same score, same named ID and same alert decision. The Python detector itself reproduces the thesis results on the ROAD dataset, detecting 99.4% of injected attack seconds at the thesis false-alarm budget; see the Raspberry Pi version, [canwatch](https://github.com/mickvaites/canwatch).
 - The sketch compiles with esp32 core 3.3.9 for the Adafruit Feather ESP32-S3 2MB PSRAM (34% of flash and 24% of RAM with a 120-ID model). It also compiles for the Arduino Nano ESP32.
@@ -101,7 +156,10 @@ Rows 13 and 14 are left uncut, so the copper strips themselves join the CAN Pal'
 | `tools/export_model_h.py` | Turns model.json into model.h |
 | `laptop/canwatch.py`, `laptop/model.py` | Builds model.json from the recordings (from the Raspberry Pi version) |
 | `tests/` | C++ core test and comparison with the Python detector (`python3 tests/compare_with_python.py`) |
-| `bill_of_materials.csv` | Parts list |
+| `bill_of_materials.csv` | Parts list, Feather build |
+| `bill_of_materials_waveshare.csv` | Parts list, Waveshare build |
+| `OBD_KIT.md`, `obd_connector_kit.csv` | OBD-II connector kit: parts, pinout per build, how to make the lead |
+| `figures/` | fig4: Feather wiring, fig5: stripboard layout, fig6: Waveshare wiring, fig7: OBD-II pinout |
 
 **Use it only on a vehicle you own or have permission to instrument.** Many newer cars put the OBD-II port behind a security gateway that passes only diagnostic traffic; if the device sees no frames with the ignition on, that is the likely reason.
 
