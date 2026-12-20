@@ -147,6 +147,19 @@ The sketch compiles with esp32 core 3.3.9 for the ESP32S3 Dev Module with the se
 - The sketch compiles with esp32 core 3.3.9 for the Adafruit Feather ESP32-S3 2MB PSRAM (34% of flash and 24% of RAM with a 120-ID model). It also compiles for the Arduino Nano ESP32.
 - It has **not been run on a physical board yet**. For a bench test, connect the CAN Pal's H, L and GND to a bus where another node acknowledges frames, then replay a recorded capture with `canplayer`. The Raspberry Pi build in [canwatch](https://github.com/mickvaites/canwatch), with its two channels linked, can serve as that bus. A listen-only node never acknowledges, so it can't be the only receiver.
 
+## Prior work
+
+This project builds on published research and is not the first detector of its kind. The closest work:
+
+- **Rates per message ID.** Young, Olufowobi, Bloom and Zambreno (2019) showed that each ID's message rate stays nearly constant across driving modes, and raised an alert at twice the normal rate. [doi:10.1145/3309171.3309179](https://doi.org/10.1145/3309171.3309179)
+- **A plug-in detector on a Raspberry Pi.** Blevins et al. (2021) compared four timing detectors on the ROAD dataset, found that simple message counting worked best, and ran it on a Raspberry Pi 3B+ attached to a car's OBD-II port. [doi:10.14722/autosec.2021.23013](https://doi.org/10.14722/autosec.2021.23013), [arXiv:2101.05781](https://arxiv.org/abs/2101.05781)
+- **The risk of plug-in devices.** Wen, Chen and Lin (2020) tested 77 wireless OBD-II dongles and found at least two types of vulnerability in each. [USENIX Security 2020](https://www.usenix.org/conference/usenixsecurity20/presentation/wen)
+- **Real CAN attacks.** Ken Tindell (2023) explains how thieves inject messages through a headlight connector to steal cars. [CAN injection: keyless car theft](https://kentindell.github.io/2023/04/03/can-injection/)
+
+What this version adds is a low-cost, openly documented microcontroller build that never transmits, with alert thresholds set from normal driving alone at a stated false-alarm budget.
+
+It has limits that this earlier work makes clear. It is a monitor, not a defence: it records and reports, and cannot block a message. It does not alert when IDs fall silent, which an attack that takes over the bus may cause. It has not yet been compared with the two detectors above on the same recordings.
+
 ## Files
 
 | Path | What it is |
